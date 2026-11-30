@@ -87,15 +87,25 @@ window.MP_CONFIG = {
     copyright: "© 2026 불과사이·김혜경",
     // 밴드 사진 갤러리: img/band/ 에 사진을 넣고 아래에 추가하세요. 비어 있으면 사진 자리만 보입니다.
     // 예) { src: "img/band/01.jpg", thumb: "img/band/01_s.jpg"(작은 미리보기, 없으면 src), alt: "사진 설명", caption: "아래 문구" }
+    // 누구?? 탭 필름 사진의 보이는 영역 (cx,cy: 보이는 중심 %, z: 확대, w: 가로 폭 비율) — 사진 순서(포스터 2장 제외)와 같음
+    crops: [
+      { cx: 50, cy: 50, z: 1, w: 142 }, { cx: 50, cy: 50, z: 1, w: 186 }, { cx: 50, cy: 44, z: 1, w: 143 },
+      { cx: 50, cy: 50, z: 1, w: 142 }, { cx: 53, cy: 66, z: 1.6, w: 131 }, { cx: 50, cy: 50, z: 1, w: 197 },
+      { cx: 50, cy: 50, z: 1, w: 179 }, { cx: 50, cy: 50, z: 1, w: 92 }, { cx: 50, cy: 50, z: 1, w: 197 }
+    ],
+    stripHeights: [310, 310, 268],
+    cropEditor: false, // 시안 확인용 조정 도구 (공개 사이트에는 false)
     photos: [
       { src: "img/band/01.jpg", thumb: "img/band/01_s.jpg", alt: "마감펑크 포스터, 벽 뒤에서 고개를 내민 다섯 멤버", caption: "마감펑크 포스터 1" },
       { src: "img/band/02.jpg", thumb: "img/band/02_s.jpg", alt: "마감펑크 포스터, 타일 벽 앞의 다섯 멤버", caption: "마감펑크 포스터 2" },
-      { src: "img/band/03.jpg", thumb: "img/band/03_s.jpg", alt: "콘크리트 벽에 기댄 다섯 멤버", caption: "" },
-      { src: "img/band/04.jpg", thumb: "img/band/04_s.jpg", alt: "허리에 손을 얹고 선 다섯 멤버", caption: "" },
-      { src: "img/band/05.jpg", thumb: "img/band/05_s.jpg", alt: "맥주잔을 든 다섯 멤버", caption: "" },
       { src: "img/band/06.jpg", thumb: "img/band/06_s.jpg", alt: "악기를 든 다섯 멤버, 흑백 어안 사진", caption: "" },
-      { src: "img/band/07.jpg", thumb: "img/band/07_s.jpg", alt: "잔디 위에 모인 양말 신은 발들", caption: "" },
       { src: "img/band/08.jpg", thumb: "img/band/08_s.jpg", alt: "선글라스를 끼고 잔디에 앉은 다섯 멤버", caption: "" },
+      { src: "img/band/10.jpg", thumb: "img/band/10_s.jpg", alt: "초록 타일 벽 앞에 선 다섯 멤버", caption: "" },
+      { src: "img/band/11.jpg", thumb: "img/band/11_s.jpg", alt: "바닥에 둥글게 누운 다섯 멤버", caption: "" },
+      { src: "img/band/03.jpg", thumb: "img/band/03_s.jpg", alt: "콘크리트 벽에 기댄 다섯 멤버", caption: "" },
+      { src: "img/band/05.jpg", thumb: "img/band/05_s.jpg", alt: "맥주잔을 든 다섯 멤버", caption: "" },
+      { src: "img/band/04.jpg", thumb: "img/band/04_s.jpg", alt: "허리에 손을 얹고 선 다섯 멤버", caption: "" },
+      { src: "img/band/07.jpg", thumb: "img/band/07_s.jpg", alt: "잔디 위에 모인 양말 신은 발들", caption: "" },
       { src: "img/band/09.jpg", thumb: "img/band/09_s.jpg", alt: "콘크리트 블록 위에서 악기를 든 다섯 멤버", caption: "" }
     ]
   },
@@ -160,6 +170,38 @@ window.MP_CONFIG = {
   site: {
     // 배포한 사이트 주소. 게임의 '링크 공유'와 점수 이미지 하단에 들어갑니다. 비우면 지금 페이지 주소를 씁니다.
     url: "https://bulgwasai.com"
+  },
+
+  // 첫 화면 '연말파티' 탭. 켜져 있으면 첫 화면이 이 탭으로 열리고, until 날짜가 지나면 탭이 사라져 마감펑크 화면만 남습니다. 내리려면 enabled: false
+  party: {
+    enabled: true,
+    kicker: "모집 중",
+    title: "2026 불과사이 연말파티",
+    // lead: 문단 배열. 문단 안의 줄바꿈은 \n
+    lead: [
+      "밴드 불과사이의 첫 번째 연말 파티에 오신 것을 환영합니다.\n불과 [1년] 사이, 우린 얼마나 달라졌을까요?",
+      "공연도 있고, 토크도 있으며, 술도 있습니다.\n시끄럽거나, 왁자지껄하거나, 신나게 취할 수도 있습니다.",
+      "머리 아픈 고민들은 잠시 내려둔 채\n한 해의 마지막을 다함께 신나게 즐겨봅시다.",
+      "불과 잠깐 사이, 새해가 성큼 다가오기 전에!"
+    ],
+    date: "2026-12-28",
+    until: "2026-12-28",
+    facts: [
+      ["장소", "허밋 hermit (마포구 양화로6길 27 지하 1층)"],
+      ["일시", "2026년 12월 28일(월)"],
+      ["티켓", "예매 25,000원 / 현매 30,000원\n(1 Free Drink)"],
+      ["예매", "아래 참가 신청하기 클릭"],
+      ["입장", "19:30 ~ (이름 확인 후 선착순 입장)"],
+      ["공연", "20:00 ~ 21:30 (불과사이 공연&토크쇼)"]
+    ],
+    notes: [
+      "직접 만든 불과사이 연말 특집 'Zine' 증정 예정",
+      "좌석 및 스탠딩 진행 예정"
+    ],
+    poster: "img/party/2026-yearend.jpg",
+    posterAlt: "불과(1년)사이 2026 불과사이 연말파티 포스터. 26.12.28 월요일 합정 허밋 20:00, 입장 19:30",
+    formUrl: "https://form.naver.com/response/LSJC0o8uzQi",
+    formLabel: "참가 신청하기"
   },
 
   schedule: {

@@ -759,3 +759,241 @@ a.stub:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--overd
   .stub { grid-template-columns: 70px minmax(0,1fr); } .stub::before, .stub::after { left: 64px; }
   .stub-date .md { font-size: 18px; } .stub-body { padding: 10px 10px; } .stub-body .t { font-size: 15px; } .go i { display: none; }
 }
+
+/* ═══ 페이지 탭: 연말파티 / 마감펑크 (로고 아래 버튼) ═══ */
+@font-face { font-family: "GFCGunhamiTalks"; src: url("fonts/GFCGunhamiTalks.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "SacheonHanggong"; src: url("fonts/SancheonHangGong.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* ═══ 맨 위 레트로 창: 제목 줄 = 불과사이 로고, 창 안 아이콘으로 페이지 전환 ═══ */
+.os-top { padding: 18px 0 22px; background: var(--night); }
+.os-win {
+  --k: 2; width: 100%; background: #eee8db; color: #141414;
+  border: 3px solid #000; box-shadow: none;
+  image-rendering: pixelated;
+}
+.os-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 12px; background: var(--overdue); border-bottom: 3px solid #000; }
+.os-title .brand img { display: block; height: 22px; width: auto; }
+.os-ctl { display: flex; gap: 4px; }
+.os-ctl i {
+  width: 30px; height: 26px; display: grid; place-items: center; padding: 0;
+  background: #fff7e4; border: 2px solid #000; box-shadow: inset -2px -2px 0 #b9b09c, inset 2px 2px 0 #fff;
+}
+.os-ctl svg { width: 18px; height: 18px; display: block; fill: #000; }
+.os-menu { display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 3px 8px; background: #d9d2c2; border-bottom: 2px solid #000; }
+.os-menu-unused a { font-family: "SacheonHanggong", var(--f-pixel); font-size: 15px; color: #141414; text-decoration: none; padding: 1px 10px; }
+.os-menu-unused a:hover { background: #141414; color: #eee8db; }
+.os-body { display: flex; flex-wrap: wrap; gap: 16px 20px; padding: 16px 20px 10px; background: #fff7e4; background-image: radial-gradient(#e2d8c2 1px, transparent 1.4px); background-size: 8px 8px; min-height: 160px; }
+.os-body[hidden] { display: none; }
+.os-status { padding: 3px 12px; background: #d9d2c2; border-top: 2px solid #000; font-family: "SacheonHanggong", var(--f-pixel); font-size: 13px; color: #4a443d; }
+/* 아이콘: 선택 전 = 소주병 / 폴더, 선택 = 폭죽 / 음표 폴더 */
+.page-tab {
+  font: inherit; cursor: pointer; background: transparent; border: 2px dashed transparent; padding: 4px 4px 6px; color: #141414;
+  display: inline-flex; flex-direction: column; align-items: stretch; gap: 6px; width: 144px;
+}
+.pt-icon { height: 112px; display: flex; align-items: flex-end; justify-content: center; }
+.pi { display: block; image-rendering: pixelated; transition: transform 120ms; width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px); }
+.pi-open { display: none; }
+.page-tab.on .pi-closed { display: none; }
+.page-tab.on .pi-open { display: block; }
+.page-tab:hover .pi { transform: translateY(-4px); }
+.page-tab:hover { border-color: #8a8272; }
+.page-tab .pt-label { display: block; text-align: center; font-family: "SacheonHanggong", var(--f-pixel); font-size: 16px; line-height: 1.3; padding: 2px 0; color: #141414; }
+.page-tab.on { border-color: #141414; }
+.page-tab[data-tab="party"].on .pt-label { background: #dc3b26; color: #fff; }
+.page-tab[data-tab="dp"].on .pt-label { background: #141414; color: #ffd23f; }
+.page-tab[data-tab="news"].on .pt-label, .page-tab[data-tab="read"].on .pt-label, .page-tab[data-tab="support"].on .pt-label { background: #141414; color: #eee8db; }
+.page-tab:focus-visible { outline: 3px solid #141414; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .os-win { --k: 1.5; }
+  .page-tab { width: 98px; } .pt-icon { height: 84px; } .os-body { gap: 10px 8px; }
+  .os-body { gap: 14px; padding: 12px 12px 8px; min-height: 0; }
+  .os-title .brand img { height: 19px; }
+  .os-menu-unused a { padding: 1px 8px; }
+}
+/* 연말파티 탭에서는 위 메뉴(게임·순위…)를 숨김 */
+
+/* 연말파티 내용: 포스터 종이색 화면 전체 */
+.party-page { background: #f4eedc; color: #0b0707; border-bottom: 0; padding-block: clamp(36px, 6vw, 72px); min-height: calc(100vh - 150px); }
+.party {
+  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 64px); row-gap: 0;
+  grid-template-areas: "poster head" "poster body"; grid-template-rows: auto 1fr; align-items: start;
+}
+.party-head { grid-area: head; align-self: end; }
+.party-body { grid-area: body; }
+.party-poster { grid-area: poster; display: block; line-height: 0; border: 3px solid #000; box-shadow: 10px 10px 0 0 #000; transform: rotate(-1.5deg); transition: transform 150ms; align-self: start; margin-top: 8px; }
+.party-poster:hover { transform: rotate(0); }
+.party-poster img { width: 100%; height: auto; display: block; }
+.party-tag { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; font-family: "GFCGunhamiTalks", var(--f-display); font-size: 18px; }
+.party-tag span { background: #ff5a47; color: #fff; padding: 2px 10px; letter-spacing: 0.06em; }
+.party-tag b { font-weight: 400; border: 2px solid #000; padding: 0 8px; }
+.party-title { font-family: "GFCGunhamiTalks", var(--f-display); font-size: clamp(34px, 6.5vw, 64px); line-height: 1.1; margin: 0 0 16px; color: #000; }
+.party-lead { margin: 0 0 26px; font-size: 1.08rem; line-height: 1.8; }
+.party-lead p { margin: 0 0 14px; white-space: pre-line; }
+.party-lead p:first-child { font-weight: 600; }
+.party-lead p:last-child { margin-bottom: 0; font-weight: 600; }
+.party-notes { list-style: none; margin: 22px 0 0; padding: 0; font-size: 0.95rem; color: #5b4f46; }
+.party-notes li { padding-left: 1.2em; text-indent: -1.2em; margin: 0 0 4px; }
+.party-notes li::before { content: "※ "; }
+.party-facts { margin: 0 0 30px; border-top: 3px solid #000; }
+.party-facts div { display: grid; grid-template-columns: 4.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgba(0,0,0,0.35); font-size: 1.1rem; }
+.party-facts dt { font-family: "GFCGunhamiTalks", var(--f-display); color: #6b5f57; }
+.party-facts dd { margin: 0; font-weight: 600; white-space: pre-line; }
+.party-act .btn { font-family: "SacheonHanggong", var(--f-pixel); font-size: 22px; padding: 16px 30px; background: #ff5a47; color: #fff; -webkit-font-smoothing: antialiased; }
+.party-note { margin: 12px 0 0; font-size: var(--step--1); color: #6b5f57; }
+@media (max-width: 760px) {
+  .party { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "poster" "body"; grid-template-rows: none; row-gap: 30px; }
+  .party-lead p { white-space: normal; }
+  .party-head { align-self: start; }
+  .party-title { margin-bottom: 0; }
+  .party-poster { width: min(84%, 360px); margin: 0 auto 12px; }
+  .party-act .btn { width: 100%; }
+}
+
+/* 소식·읽을거리·후원 화면 */
+.sub-page { min-height: 50vh; border-bottom: 0; }
+
+/* 연말파티 본문: 사천항공체 */
+.party-lead, .party-facts dd, .party-notes { font-family: "SacheonHanggong", var(--f-body); }
+/* 굵게 표시되던 부분은 군하미 톡스 */
+.party-lead p:first-child, .party-lead p:last-child, .party-facts dd { font-family: "GFCGunhamiTalks", var(--f-display); font-weight: 400; }
+
+/* 연말파티 본문: 부산단디고딕 (보통 M / 굵게 B) — 위의 사천항공체·군하미 덮어쓰기를 대체 */
+@font-face { font-family: "BusanDandi"; src: url("fonts/BusanDandiGothicM.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "BusanDandi"; src: url("fonts/BusanDandiGothicB.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.party-lead, .party-facts dd, .party-notes { font-family: "BusanDandi", var(--f-body); font-weight: 400; }
+.party-lead p:first-child, .party-lead p:last-child, .party-facts dd { font-family: "BusanDandi", var(--f-body); font-weight: 700; }
+.party-notes { margin: 0 0 22px; }
+/* 표 안 글씨 축소 + 여백 줄이기 (참가 신청 버튼이 더 빨리 보이도록) */
+.party-facts { margin-bottom: 18px; }
+.party-facts div { padding: 7px 0; font-size: 0.95rem; gap: 10px; }
+.party-notes { font-size: 0.88rem; margin-bottom: 16px; }
+/* 본문·표 한 단계 더 축소 */
+.party-lead { font-size: 0.95rem; line-height: 1.7; margin-bottom: 18px; }
+.party-lead p { margin-bottom: 10px; }
+.party-facts div { padding: 5px 0; font-size: 0.86rem; gap: 8px; }
+.party-notes { font-size: 0.82rem; margin-bottom: 14px; }
+
+.page-tab[data-tab="who"].on .pt-label { background: #141414; color: #eee8db; }
+
+/* 마감펑크 탭: 포스터 2장 / 누구?? 탭: 나머지 사진 */
+#gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+#who-gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-width: none; gap: 10px; margin-top: 28px; }
+#who-page .socials { margin-top: 22px; }
+@media (max-width: 760px) { #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #who-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 마감펑크 포스터 2장은 원본 비율 그대로 */
+#gallery .photo { aspect-ratio: auto; }
+#gallery .photo img { height: auto; object-fit: contain; }
+
+/* 누구?? 페이지: 국문·영문 로고 크게 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.who-logos { display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 4vw, 36px); padding: clamp(24px, 6vw, 64px) 0 clamp(8px, 2vw, 20px); }
+.who-logo-ko { display: block; width: min(86%, 760px); height: auto; }
+.who-logo-en { display: block; width: min(60%, 460px); height: auto; }
+#who-page .socials { justify-content: center; margin-top: 28px; }
+.who-tagline { margin: 4px 0 0; font-family: "GFCGunhamiTalks", var(--f-display); font-weight: 400; font-size: clamp(20px, 4.2vw, 34px); line-height: 1.35; color: #f4eedc; text-align: center; text-wrap: balance; }
+
+/* ═══ 누구?? 탭 사진: 필름 스트립 ═══ */
+#who-gallery { display: flex; flex-direction: column; gap: 14px; margin: 48px 0 24px; padding: 0; max-width: none; background: none; }
+#who-gallery .strip { display: flex; align-items: center; gap: 10px; padding: 12px 8px; background: #000; border: 3px solid #f4eedc; }
+#who-gallery .strip-label { flex: 0 0 auto; writing-mode: vertical-rl; color: #fff; font-family: "SacheonHanggong", var(--f-pixel); font-weight: 700; font-size: 14px; letter-spacing: .12em; padding: 0 6px; }
+#who-gallery .strip-label.l { transform: rotate(180deg); }
+#who-gallery .photo {
+  position: relative; flex: 1 1 0; min-width: 0; height: 230px; padding: 0; margin: 0; border: 0; background: #111; aspect-ratio: auto; cursor: zoom-in;
+  border-radius: 14px; overflow: hidden; transition: flex-grow 250ms ease, filter 200ms;
+}
+#who-gallery .photo img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: auto; transition: transform 300ms ease; }
+#who-gallery .photo:hover img { transform: scale(1.05); }
+@media (max-width: 760px) {
+  #who-gallery { gap: 10px; margin-top: 34px; }
+  #who-gallery .strip { gap: 6px; padding: 8px 4px; }
+  #who-gallery .strip-label { font-size: 9px; padding: 0 2px; letter-spacing: .08em; }
+  #who-gallery .photo { height: 96px; border-radius: 9px; }
+}
+/* 사진 보이는 영역: 중심점·확대는 JS(config.band.crops)가 계산 */
+#who-gallery .photo { height: calc(var(--sh, 310) * 1px); }
+#who-gallery .photo img { position: absolute; inset: auto; left: 0; top: 0; max-width: none; width: 100%; height: 100%; object-fit: fill; transition: none; }
+#who-gallery .photo:hover img { transform: none; }
+/* 미리보기 조정 도구 (시안 확인용) */
+.crop-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 60; font: inherit; font-family: "SacheonHanggong", var(--f-pixel); font-size: 15px; padding: 10px 16px; background: #ffd23f; color: #000; border: 3px solid #000; box-shadow: 4px 4px 0 #000; cursor: pointer; }
+body.crop-edit #who-gallery .photo { cursor: grab; outline: 2px dashed rgba(255, 210, 63, .45); outline-offset: -2px; touch-action: none; }
+body.crop-edit #who-gallery .photo.sel { outline: 3px solid #ffd23f; outline-offset: -3px; }
+.crop-panel { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 61; width: min(94vw, 560px); padding: 12px 14px; background: #fff7e4; color: #141414; border: 3px solid #000; box-shadow: 5px 5px 0 #000; font-family: "SacheonHanggong", var(--f-pixel); font-size: 14px; }
+.crop-panel[hidden] { display: none; }
+.crop-panel b { font-size: 15px; }
+.crop-panel label { display: grid; grid-template-columns: 6.5em 1fr 3.2em; align-items: center; gap: 8px; margin: 6px 0; }
+.crop-panel input[type=range] { width: 100%; }
+.crop-panel .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.crop-panel button { font: inherit; padding: 6px 12px; border: 2px solid #000; background: #fff; cursor: pointer; }
+.crop-panel button.go { background: #ffd23f; }
+.crop-panel textarea { width: 100%; height: 64px; margin-top: 8px; font: 11px/1.3 monospace; }
+.crop-panel button { color: #000; }
+.crop-panel button.go { color: #000; }
+.crop-panel { left: auto; right: 16px; transform: none; width: min(92vw, 330px); }
+.crop-panel label { grid-template-columns: 5em 1fr 3em; }
+@media (max-width: 760px) { .crop-panel { left: 50%; right: auto; transform: translateX(-50%); bottom: 8px; } }
+#who-gallery .photo { min-height: 60px; }
+
+/* ═══ 필름 롤 디자인: 스프로킷 구멍 + 살짝 기울어진 필름 띠 ═══ */
+#who-gallery { gap: 0; padding: 18px 0 30px; overflow: visible; }
+#who-gallery .strip {
+  --u: clamp(5px, 1.05vw, 11px); font-size: var(--u);
+  position: relative; gap: 1.1em; padding: 3.2em 1.3em; border: 0; border-radius: 3px; background-color: #0b0b0b;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Crect x='13' y='5' width='14' height='11' rx='3' fill='%23f4f1ea'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Crect x='13' y='5' width='14' height='11' rx='3' fill='%23f4f1ea'/%3E%3C/svg%3E");
+  background-repeat: repeat-x, repeat-x; background-position: 0 .55em, 0 calc(100% - .55em); background-size: 3.5em 1.9em, 3.5em 1.9em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+#who-gallery .strip:nth-child(1) { transform: rotate(-1.4deg); z-index: 1; }
+#who-gallery .strip:nth-child(2) { transform: rotate(1.1deg); margin-top: -1.6em; z-index: 2; }
+#who-gallery .strip:nth-child(3) { transform: rotate(-.8deg); margin-top: -1.6em; z-index: 3; }
+#who-gallery .strip-label { font-size: 1.35em; padding: 0 .3em; color: #f4eedc; letter-spacing: .14em; }
+#who-gallery .photo { border-radius: 2px; }
+@media (max-width: 760px) { #who-gallery .strip { gap: .8em; padding: 3em .8em; } #who-gallery .strip-label { font-size: 1.05em; } }
+#who-gallery .strip-label.blank { visibility: hidden; }
+/* 필름 사이 간격 + 기울기 키움 */
+#who-gallery { padding: 34px 0 44px; }
+#who-gallery .strip:nth-child(1) { transform: rotate(-2.8deg); }
+#who-gallery .strip:nth-child(2) { transform: rotate(2.2deg); margin-top: 3.4em; }
+#who-gallery .strip:nth-child(3) { transform: rotate(-1.9deg); margin-top: 3.4em; }
+/* 세 줄이 하나의 긴 필름처럼 이어지도록: 끝단(첫 줄 왼쪽, 셋째 줄 오른쪽)만 막고 나머지는 화면 끝까지 필름이 이어짐 */
+#who-page { overflow-x: clip; }
+#who-gallery .strip::before, #who-gallery .strip::after {
+  content: none; position: absolute; top: 0; bottom: 0; width: 70vw; z-index: -1;
+  background-color: #0b0b0b; background-repeat: repeat-x, repeat-x; background-position: 0 .55em, 0 calc(100% - .55em); background-size: 3.5em 1.9em, 3.5em 1.9em;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Crect x='13' y='5' width='14' height='11' rx='3' fill='%23f4f1ea'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Crect x='13' y='5' width='14' height='11' rx='3' fill='%23f4f1ea'/%3E%3C/svg%3E");
+}
+#who-gallery .strip::after { content: ""; left: 100%; }
+#who-gallery .strip::before { content: ""; right: 100%; }
+#who-gallery .strip:nth-child(1)::before { content: none; }  /* 첫 줄 왼쪽 끝단 */
+#who-gallery .strip:nth-child(3)::after { content: none; }   /* 셋째 줄 오른쪽 끝단 */
+
+/* 멤버 카드 (누구?? 탭) */
+.mcards { list-style: none; margin: 34px auto 8px; padding: 0 6px; max-width: 760px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; }
+.mcards li { position: relative; flex: 0 0 132px; padding-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 8px 14px; background: #0b0b0b; border: 3px solid var(--paper, #f4efe4); box-shadow: 4px 4px 0 var(--overdue, #e8402f); text-align: center; }
+.mcards li:nth-child(odd) { transform: rotate(-1.8deg); }
+.mcards li:nth-child(even) { transform: rotate(1.6deg); }
+.mcards .part { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--overdue, #e8402f); color: #fff; font-family: "GFC Gunhami Talks", var(--f-display); font-size: 15px; padding: 2px 12px; border: 2px solid #000; white-space: nowrap; }
+.mcards strong { font-family: "GFC Gunhami Talks", var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.2; color: #fff; }
+.mcards .job { font-family: "Sacheon Hanggong", var(--f-body); font-size: 13px; color: var(--muted, #aaa); }
+.mcards li::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 8px; height: 0; }
+@media (max-width: 560px) {
+  .mcards { gap: 20px 10px; }
+  .mcards li { flex-basis: calc(33.333% - 10px); min-width: 0; padding: 22px 4px 12px; box-shadow: 3px 3px 0 var(--overdue, #e8402f); }
+  .mcards strong { font-size: 18px; }
+  .mcards .part { font-size: 13px; padding: 1px 9px; top: -12px; }
+  .mcards .job { font-size: 11.5px; }
+}
+
+.mcards .chr { width: 48px; height: 72px; image-rendering: pixelated; margin-bottom: 4px; }
+@media (max-width: 560px) { .mcards .chr { width: 36px; height: 54px; } }
+@media (max-width: 560px) {
+  .mcards { flex-wrap: nowrap; gap: 6px; padding: 0 8px; margin-top: 30px; }
+  .mcards li { flex: 1 1 0; min-width: 0; padding: 20px 2px 10px; border-width: 2px; box-shadow: 2px 2px 0 var(--overdue, #e8402f); }
+  .mcards li:nth-child(odd) { transform: rotate(-1.2deg); }
+  .mcards li:nth-child(even) { transform: rotate(1.1deg); }
+  .mcards .part { font-size: 11px; padding: 1px 5px; top: -10px; border-width: 1.5px; }
+  .mcards strong { font-size: 14px; letter-spacing: -0.04em; white-space: nowrap; }
+  .mcards .job { font-size: 9.5px; letter-spacing: -0.06em; white-space: nowrap; }
+}

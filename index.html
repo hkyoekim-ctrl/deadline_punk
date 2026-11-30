@@ -24,25 +24,54 @@
 <link rel="canonical" href="https://bulgwasai.com/">
 <link rel="preload" href="fonts/Mulmaru.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="styles.css?v=44">
 </head>
 <body>
 <!--BODY-START-->
-<header class="topbar">
+<header class="os-top">
   <div class="wrap">
-    <a class="brand" href="#play"><img src="img/logo.png" alt="불과사이" width="205" height="48"></a>
-    <nav class="nav" aria-label="섹션 바로가기">
-      <a href="#play">게임</a>
-      <a href="#rank">순위</a>
-      <a href="#listen">듣기</a>
-      <a href="#band">밴드</a>
-      <a href="#schedule">소식</a>
-      <a href="#support">후원</a>
-    </nav>
+    <div class="os-win">
+      <div class="os-title">
+        <a class="brand" href="#play" title="불과사이"><img src="img/logo.png" alt="불과사이" width="205" height="48"></a>
+        <span class="os-ctl" aria-hidden="true"><i><svg viewBox="0 0 16 16"><g transform="translate(2.3 0)"><ellipse cx="5.2" cy="12.2" rx="3.4" ry="2.7" transform="rotate(-20 5.2 12.2)"/><rect x="7.6" y="2" width="1.9" height="10.4"/></g></svg></i><i><svg viewBox="0 0 16 16"><ellipse cx="5.2" cy="12.2" rx="3.4" ry="2.7" transform="rotate(-20 5.2 12.2)"/><rect x="7.6" y="2" width="1.9" height="10.4"/><path d="M9.5 2c1 3.2 4.6 3.4 4.6 7.2-1-2-2.6-2.6-4.6-2.8z"/></svg></i><i><svg viewBox="0 0 16 16"><ellipse cx="3.8" cy="12.4" rx="2.8" ry="2.3" transform="rotate(-20 3.8 12.4)"/><ellipse cx="11.6" cy="11.2" rx="2.8" ry="2.3" transform="rotate(-20 11.6 11.2)"/><rect x="5.7" y="3.6" width="1.6" height="8.8"/><rect x="13.4" y="2.4" width="1.6" height="8.8"/><path d="M5.7 3.6l9.3-1.2v2.6l-9.3 1.2z"/></svg></i></span>
+      </div>
+      <div class="os-body" id="page-tabs" role="tablist" aria-label="페이지 선택" hidden>
+        <button type="button" role="tab" class="page-tab" data-tab="party" aria-controls="party">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/soju.png" alt="" width="33" height="53" style="--w:33;--h:53"><img class="pi pi-open" src="img/tabs/soju-pop.png" alt="" width="68" height="55" style="--w:68;--h:55"></span>
+      <span class="pt-label">연말파티</span>
+    </button>
+    <button type="button" role="tab" class="page-tab" data-tab="who" aria-controls="who-page">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/who.png" alt="" width="18" height="23" style="--w:36;--h:46"><img class="pi pi-open" src="img/tabs/who-rock.png" alt="" width="18" height="25" style="--w:35;--h:48.6"></span>
+      <span class="pt-label">누구??</span>
+    </button>
+    <button type="button" role="tab" class="page-tab" data-tab="dp" aria-controls="dp-main">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/folder.png" alt="" width="51" height="44" style="--w:51;--h:44"><img class="pi pi-open" src="img/tabs/folder-open.png" alt="" width="59" height="54" style="--w:59;--h:54"></span>
+      <span class="pt-label">마감펑크</span>
+    </button>
+    <button type="button" role="tab" class="page-tab" data-tab="news" aria-controls="news-page">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/news.png" alt="" width="90" height="78" style="--w:52;--h:45"><img class="pi pi-open" src="img/tabs/news-read.png" alt="" width="90" height="78" style="--w:52;--h:45"></span>
+      <span class="pt-label">소식</span>
+    </button>
+    <button type="button" role="tab" class="page-tab" data-tab="read" aria-controls="read-page">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/read.png" alt="" width="22" height="26" style="--w:33;--h:39"><img class="pi pi-open" src="img/tabs/read-open.png" alt="" width="27" height="32" style="--w:33;--h:39.1"></span>
+      <span class="pt-label">읽을거리</span>
+    </button>
+    <button type="button" role="tab" class="page-tab" data-tab="support" aria-controls="support-page">
+      <span class="pt-icon"><img class="pi pi-closed" src="img/tabs/support.png" alt="" width="22" height="27" style="--w:33;--h:40.5"><img class="pi pi-open" src="img/tabs/support-pop.png" alt="" width="48" height="56" style="--w:42;--h:49"></span>
+      <span class="pt-label">후원</span>
+    </button>
+      </div>
+      <div class="os-status" id="os-status" hidden>▲ 아이콘을 눌러 페이지를 바꿔요</div>
+    </div>
   </div>
 </header>
 
-<main>
+
+<section id="party" class="party-page" role="tabpanel" hidden>
+  <div class="wrap" id="party-wrap"></div>
+</section>
+
+<main id="dp-main" role="tabpanel">
   <section id="play">
     <div class="wrap">
       <div class="hero-head">
@@ -119,14 +148,12 @@
     <div class="wrap">
       <div class="band-top">
         <p class="kicker">BULGWASAI : DEADLINE PUNK</p>
-        <div class="socials" id="socials"></div>
       </div>
       <header class="news-head">
         <h2 data-bind="band.headline"></h2>
         <p class="news-sub" data-bind="band.subhead"></p>
       </header>
       <article class="news" id="news"></article>
-      <ul class="lineup" id="members" aria-label="멤버"></ul>
       <div class="release-credits">
         <figure class="cover"><img src="img/cover.jpg" alt="마감펑크 앨범 커버" width="900" height="900" loading="lazy"></figure>
         <div class="cred-panel" aria-label="마감펑크 앨범 크레딧">
@@ -138,29 +165,50 @@
     </div>
   </section>
 
-  <section id="schedule">
-    <div class="wrap">
-      <p class="kicker">NEWS</p>
-      <h2>공연 일정</h2>
-      <ul class="gigs" id="gigs"></ul>
-      <details class="fold" id="archive" hidden>
-        <summary><span>공연 아카이브<span class="cnt" id="archive-count"></span></span><span class="tog"></span></summary>
-        <ul class="stubs" id="archive-list"></ul>
-      </details>
-      <h2 class="news-title">읽을거리</h2>
-      <ul class="press" id="press"></ul>
-    </div>
-  </section>
-
-  <section id="support">
-    <div class="wrap">
-      <p class="kicker">SUPPORT</p>
-      <h2>밴드 후원하기</h2>
-      <p class="lede" data-bind="support.intro"></p>
-      <div class="support-grid" id="support-grid"></div>
-    </div>
-  </section>
 </main>
+
+<section id="who-page" class="sub-page" role="tabpanel" hidden>
+  <div class="wrap">
+    <h2 class="sr-only">불과사이</h2>
+    <div class="who-logos">
+      <img class="who-logo-ko" src="img/logo-ko-big.png" alt="불과사이" width="1400" height="328">
+      <img class="who-logo-en" src="img/logo-en-big.png" alt="BULGWASAI" width="1800" height="264">
+      <p class="who-tagline">글 쓰는 다섯 작가들이 모인 펑크록 밴드</p>
+    </div>
+    <ul class="mcards" id="members" aria-label="멤버"></ul>
+    <div class="socials" id="socials"></div>
+    <div class="gallery who-gallery" id="who-gallery" aria-label="밴드 사진"></div>
+  </div>
+</section>
+
+<section id="news-page" class="sub-page" role="tabpanel" hidden>
+  <div class="wrap">
+    <p class="kicker">NEWS</p>
+    <h2>공연 일정</h2>
+    <ul class="gigs" id="gigs"></ul>
+    <details class="fold" id="archive" hidden>
+      <summary><span>공연 아카이브<span class="cnt" id="archive-count"></span></span><span class="tog"></span></summary>
+      <ul class="stubs" id="archive-list"></ul>
+    </details>
+  </div>
+</section>
+
+<section id="read-page" class="sub-page" role="tabpanel" hidden>
+  <div class="wrap">
+    <p class="kicker">READ</p>
+    <h2>읽을거리</h2>
+    <ul class="press" id="press"></ul>
+  </div>
+</section>
+
+<section id="support-page" class="sub-page" role="tabpanel" hidden>
+  <div class="wrap" id="support">
+    <p class="kicker">SUPPORT</p>
+    <h2>밴드 후원하기</h2>
+    <p class="lede" data-bind="support.intro"></p>
+    <div class="support-grid" id="support-grid"></div>
+  </div>
+</section>
 
 <footer>
   <div class="wrap">
@@ -177,8 +225,8 @@
   <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="다음 사진">›</button>
 </div>
 <!--BODY-END-->
-<script src="config.js?v=43"></script>
-<script src="leaderboard.js?v=43"></script>
-<script src="app.js?v=43"></script>
+<script src="config.js?v=44"></script>
+<script src="leaderboard.js?v=44"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>

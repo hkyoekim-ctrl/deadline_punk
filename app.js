@@ -144,13 +144,14 @@
   });
   C.band.members.forEach((m) => {
     const name = el("strong"); text(name, m.name);
-    $("#members").append(el("li", {}, el("span", { class: "part" }, m.part), name, el("span", { class: "job" }, m.job || "")));
+    $("#members").append(el("li", {}, m.icon ? el("img", { class: "chr", src: m.icon, alt: "", width: 16, height: 24 }) : null, el("span", { class: "part" }, m.part), name, el("span", { class: "job" }, m.job || "")));
   });
-  C.band.socials.forEach((s) => $("#socials").append(linkButton(s, "btn alt")));
+  if ($("#socials")) C.band.socials.forEach((s) => $("#socials").append(linkButton(s, "btn alt")));
 
   // ── 밴드 사진 갤러리 ───────────────────────────
   const photos = (C.band.photos || []).filter((p) => p && p.src);
   const gallery = $("#gallery");
+  const whoGallery = $("#who-gallery");
   if (!photos.length) {
     for (let i = 0; i < 4; i++) gallery.append(el("div", { class: "photo empty" }, el("span", {}, "사진 자리")));
   } else {
@@ -158,8 +159,92 @@
       const b = el("button", { class: "photo", type: "button", "aria-label": `${p.alt || "밴드 사진"} 크게 보기` },
         el("img", { src: p.thumb || p.src, alt: p.alt || "", loading: "lazy", decoding: "async" }));
       b.addEventListener("click", () => openLightbox(i));
-      gallery.append(b);
+      (i < 2 || !whoGallery ? gallery : whoGallery).append(b); // 포스터 2장은 마감펑크 탭, 나머지 사진은 누구?? 탭
     });
+  }
+  // 누구?? 탭 사진: 필름 스트립 (검은 띠 + 둥근 사진 + 세로 BULGWASAI)
+  if (whoGallery) {
+    const btns = [...whoGallery.querySelectorAll(".photo")];
+    const crops = btns.map((_, i) => Object.assign({ cx: 50, cy: 50, z: 1, w: 150 }, (C.band.crops || [])[i]));
+    const heights = (C.band.stripHeights || [310, 310, 268]).slice();
+    const strips = [];
+    [3, 3, 3].reduce((from, n, si) => {
+      // 세로 BULGWASAI는 첫 줄 왼쪽, 셋째 줄 오른쪽에만 (나머지는 같은 폭의 빈 칸으로 정렬 유지)
+      const lab = (side, show) => el("span", { class: "strip-label " + side + (show ? "" : " blank"), "aria-hidden": "true" }, "BULGWASAI");
+      const strip = el("div", { class: "strip" }, lab("l", si === 0));
+      btns.slice(from, from + n).forEach((b) => strip.append(b));
+      strip.append(lab("r", si === 2));
+      whoGallery.append(strip); strips.push(strip);
+      return from + n;
+    }, 0);
+    // PC·모바일 같은 구성: 화면 폭에 비례해 줄 전체를 같은 비율로 줄이고 늘립니다 (사진 자르는 모양이 항상 같음)
+    const REF = 908; // 기준 PC 폭에서 한 줄 사진들의 가로 합(px)
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    function applyCrop(i) {
+      const b = btns[i], img = b.querySelector("img"), k = crops[i];
+      const bw = b.clientWidth, bh = b.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!bw || !bh || !nw || !nh) return;
+      const sc = Math.max(bw / nw, bh / nh) * k.z, iw = nw * sc, ih = nh * sc;
+      k.cx = clamp(k.cx, (bw / 2 / iw) * 100, 100 - (bw / 2 / iw) * 100);
+      k.cy = clamp(k.cy, (bh / 2 / ih) * 100, 100 - (bh / 2 / ih) * 100);
+      img.style.objectFit = "fill"; img.style.width = iw + "px"; img.style.height = ih + "px";
+      img.style.left = bw / 2 - (k.cx / 100) * iw + "px"; img.style.top = bh / 2 - (k.cy / 100) * ih + "px";
+    }
+    function layout() {
+      btns.forEach((b, i) => { b.style.flexGrow = crops[i].w; b.style.height = ""; });
+      strips.forEach((s, si) => {
+        const ph = [...s.querySelectorAll(".photo")], free = ph.reduce((t, b) => t + b.clientWidth, 0);
+        if (!free) return; // 탭이 숨겨진 동안은 계산하지 않음 (보이면 아래 ResizeObserver가 다시 계산)
+        ph.forEach((b) => (b.style.height = (heights[si] * free) / REF + "px"));
+      });
+      btns.forEach((_, i) => applyCrop(i));
+    }
+    btns.forEach((b) => { const im = b.querySelector("img"); im.loading = "eager"; im.addEventListener("load", layout); });
+    window.addEventListener("resize", layout);
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(whoGallery);
+    window.addEventListener("mp:tab", layout);
+    layout();
+    // ── 미리보기 조정 도구 (시안용) ──
+    if (C.band.cropEditor) {
+      let sel = 0, on = false;
+      const panel = el("div", { class: "crop-panel", hidden: "" });
+      const title = el("b", {}, "");
+      const mk = (label, min, max, step, get, set) => {
+        const inp = el("input", { type: "range", min, max, step }); const out = el("span", {}, "");
+        inp.addEventListener("input", () => { set(parseFloat(inp.value)); out.textContent = inp.value; layout(); box.value = JSON.stringify(dump()); });
+        const lab = el("label", {}, el("span", {}, label), inp, out); lab._sync = () => { inp.value = get(); out.textContent = Math.round(get() * 10) / 10; };
+        return lab;
+      };
+      const rows = [
+        mk("확대", 1, 3.5, 0.05, () => crops[sel].z, (v) => (crops[sel].z = v)),
+        mk("가로 폭", 40, 320, 1, () => crops[sel].w, (v) => (crops[sel].w = v)),
+        mk("줄 높이", 120, 480, 2, () => heights[Math.floor(sel / 3)], (v) => (heights[Math.floor(sel / 3)] = v)),
+      ];
+      const box = el("textarea", { readonly: "", "aria-label": "설정 값" });
+      const dump = () => ({ crops: crops.map((k) => ({ cx: Math.round(k.cx * 10) / 10, cy: Math.round(k.cy * 10) / 10, z: Math.round(k.z * 100) / 100, w: Math.round(k.w) })), stripHeights: heights.map(Math.round) });
+      const sync = () => { title.textContent = `선택: ${sel + 1}번 사진 (드래그해서 위치 이동)`; rows.forEach((r) => r._sync()); btns.forEach((b, i) => b.classList.toggle("sel", i === sel)); box.value = JSON.stringify(dump()); };
+      const copy = el("button", { type: "button", class: "go" }, "설정 복사");
+      copy.addEventListener("click", () => { box.select(); try { navigator.clipboard.writeText(box.value); copy.textContent = "복사됨!"; setTimeout(() => (copy.textContent = "설정 복사"), 1500); } catch (e) { document.execCommand("copy"); } });
+      const close = el("button", { type: "button" }, "닫기");
+      panel.append(title, ...rows, el("div", { class: "row" }, copy, close), box);
+      const toggle = el("button", { type: "button", class: "crop-toggle" }, "✎ 미리보기 조정");
+      const setOn = (v) => { on = v; document.body.classList.toggle("crop-edit", on); panel.hidden = !on; toggle.hidden = on; if (on) sync(); };
+      toggle.addEventListener("click", () => setOn(true)); close.addEventListener("click", () => setOn(false));
+      document.body.append(toggle, panel);
+      btns.forEach((b, i) => {
+        let st = null;
+        b.addEventListener("pointerdown", (e) => { if (!on) return; sel = i; sync(); st = { x: e.clientX, y: e.clientY, cx: crops[i].cx, cy: crops[i].cy }; b.setPointerCapture(e.pointerId); e.preventDefault(); });
+        b.addEventListener("pointermove", (e) => {
+          if (!on || !st) return;
+          const img = b.querySelector("img"), iw = parseFloat(img.style.width), ih = parseFloat(img.style.height);
+          crops[i].cx = st.cx - ((e.clientX - st.x) / iw) * 100; crops[i].cy = st.cy - ((e.clientY - st.y) / ih) * 100;
+          applyCrop(i); box.value = JSON.stringify(dump());
+        });
+        const end = () => { st = null; };
+        b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+        b.addEventListener("click", (e) => { if (on) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      });
+    }
   }
   const lb = $("#lightbox");
   let lbIndex = 0, lbReturn = null;
@@ -224,9 +309,77 @@
     });
   })();
 
+  // ── 연말파티 탭 내용 (until 날짜가 지나면 탭째로 숨김) ──
+  (function party() {
+    const box = $("#party-wrap");
+    const P = C.party;
+    if (!box || !P || !P.enabled) return;
+    const todayStr = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+    if (P.until && todayStr > P.until) return;
+    const days = Math.round((Date.parse(P.date) - Date.parse(todayStr)) / 86400000);
+    const ready = P.formUrl && !isPlaceholder(P.formUrl);
+    const facts = el("dl", { class: "party-facts" });
+    (P.facts || []).forEach(([k, v]) => facts.append(el("div", {}, el("dt", {}, k), el("dd", {}, v))));
+    box.append(el("div", { class: "party" },
+      el("div", { class: "party-head" },
+        el("p", { class: "party-tag" }, el("span", {}, P.kicker || "NOW"), days >= 0 ? el("b", {}, days === 0 ? "TODAY" : `D-${days}`) : null),
+        el("h2", { class: "party-title" }, P.title)),
+      el("a", { class: "party-poster", href: P.poster, target: "_blank", rel: "noopener", "aria-label": "포스터 크게 보기" },
+        el("img", { src: P.poster, alt: P.posterAlt || P.title, width: "800", height: "1130", loading: "lazy" })),
+      el("div", { class: "party-body" },
+        el("div", { class: "party-lead" }, ...[].concat(P.lead || []).map((t) => el("p", {}, t))),
+        facts,
+        (P.notes && P.notes.length) ? el("ul", { class: "party-notes" }, ...P.notes.map((t) => el("li", {}, t))) : null,
+        el("div", { class: "party-act" },
+          el("a", { class: "btn", href: ready ? P.formUrl : null, target: ready ? "_blank" : null, rel: ready ? "noopener" : null, "aria-disabled": ready ? null : "true" },
+            el("span", {}, P.formLabel || "참가 신청하기"), el("span", {}, "↗")),
+          P.formNote ? el("p", { class: "party-note" }, P.formNote) : null),
+        )));
+    window.MP_PARTY_ON = true;
+  })();
+
+
+  // ── 페이지 탭: 창 안 아이콘으로 아래 화면 전체를 바꿈 (연말파티 / 마감펑크 / 소식 / 읽을거리 / 후원) ──
+  const PANELS = { party: "#party", dp: "#dp-main", who: "#who-page", news: "#news-page", read: "#read-page", support: "#support-page" };
+  // 주소의 #해시 → 어느 탭에서 보이는지
+  const HASH_TAB = { party: "party", play: "dp", stage: "dp", rank: "dp", listen: "dp", band: "dp", who: "who", schedule: "news", news: "news", press: "read", read: "read", support: "support" };
+  function showTab(name, focus) {
+    if (name === "party" && !window.MP_PARTY_ON) name = "dp";
+    if (!PANELS[name]) name = "dp";
+    document.querySelectorAll(".page-tab").forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    Object.entries(PANELS).forEach(([k, sel]) => { const p = $(sel); if (p) p.hidden = k !== name; });
+    document.body.classList.toggle("on-party", name === "party");
+    window.dispatchEvent(new Event("mp:tab"));
+    const f = document.querySelector("#stage iframe");
+    if (name !== "dp" && f) f.contentWindow.postMessage({ type: "magam:pause" }, "*");
+  }
+  $("#page-tabs").hidden = false; $("#os-status").hidden = false;
+  if (!window.MP_PARTY_ON) { const pb = document.querySelector('.page-tab[data-tab="party"]'); if (pb) pb.hidden = true; }
+  document.querySelectorAll(".page-tab").forEach((t) => t.addEventListener("click", () => { showTab(t.dataset.tab); scrollTo(0, 0); }));
+  $("#page-tabs").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tabs = [...document.querySelectorAll(".page-tab:not([hidden])")];
+    const i = tabs.findIndex((t) => t.classList.contains("on"));
+    showTab(tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length].dataset.tab, true);
+  });
+  // 처음 열 때: 해시가 없으면 연말파티(켜져 있을 때)나 마감펑크. 해시가 있으면 그 내용이 있는 탭
+  const startHash = location.hash.replace("#", "");
+  showTab(HASH_TAB[startHash] || (window.MP_PARTY_ON ? "party" : "dp"));
+  // 페이지 안 #링크(게임 시작, 순위 보기 …)를 누르면 그 내용이 있는 탭으로
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const tab = HASH_TAB[link.getAttribute("href").slice(1)];
+    if (tab) showTab(tab);
+  }, true);
+
   // ── 발매 팝업: 들어오자마자 한 번 ───────────────
   (function releasePopup() {
-    if (C.popup && C.popup.enabled === false) return;
+    if ((C.popup && C.popup.enabled === false) || window.MP_PARTY_ON) return; // 연말파티 탭이 있는 동안은 발매 팝업 생략
     const KEY = "mp-popup-hide";
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
     try { if (localStorage.getItem(KEY) === today) return; } catch (e) {}
